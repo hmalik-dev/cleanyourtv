@@ -62,8 +62,7 @@ for p in android.autoinstalls.config.google.gtvpai com.android.tv.feedbackconsen
   S pm disable-user --user 0 $p >/dev/null 2>&1 && echo "disabled $p"
 done
 echo "== Remove junk =="
-for p in com.google.android.apps.tv.dreamx com.google.android.videos com.fox.foxone tv.twitch.android.app \
-  com.discovery.discoveryplus.mobile com.discovery.discoveryplus.androidtv; do
+for p in com.google.android.apps.tv.dreamx com.google.android.videos com.fox.foxone tv.twitch.android.app; do
   S pm uninstall --user 0 $p >/dev/null 2>&1 && echo "removed $p"
 done
 
@@ -78,15 +77,15 @@ cat <<'EOF'
 
 DONE (TV is restarting). Remaining manual steps:
 
-1. Install from Play Store: Apple TV, Paramount+, Disney+, Hulu, NBA, Peacock, HBO Max
+1. Install from Play Store: Apple TV, Paramount+, Disney+, Hulu, NBA, Peacock, HBO Max, discovery+
    (Netflix, YouTube, YouTube Music, Prime Video are preinstalled.)
 
 2. Arrange Gathin (long-press OK on a tile > Move; OK picks up, arrows move, Back places, Back again):
 
-   Dock:  Netflix      | YouTube       | Hulu       | Disney+
-   Row 1: Peacock      | YouTube Music | HBO Max    | Prime Video
-   Row 2: Paramount+   | Apple TV      | NBA        | Google Play Store
-   Row 3: Settings
+   Dock:  Netflix           | YouTube       | Hulu        | Disney+
+   Row 1: Peacock           | YouTube Music | discovery+  | HBO Max
+   Row 2: Prime Video       | Paramount+    | Apple TV    | NBA
+   Row 3: Google Play Store | Settings
 
 3. iPhone (Verizon router): Settings > Wi-Fi > (i) on the home network > Wi-Fi 6E Mode OFF,
    or YouTube casting and the Google TV app's D-pad remote won't find the TV.

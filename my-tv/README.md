@@ -32,10 +32,10 @@ Apps per row **4** · Rows below dock **0** · Dock band opacity **100%** · Clo
 ### App order
 
 ```
-Dock:  Netflix      | YouTube       | Hulu       | Disney+
-Row 1: Peacock      | YouTube Music | HBO Max    | Prime Video
-Row 2: Paramount+   | Apple TV      | NBA        | Google Play Store
-Row 3: Settings
+Dock:  Netflix           | YouTube       | Hulu        | Disney+
+Row 1: Peacock           | YouTube Music | discovery+  | HBO Max
+Row 2: Prime Video       | Paramount+    | Apple TV    | NBA
+Row 3: Google Play Store | Settings
 ```
 
 Arrange: long-press OK on a tile > Move. OK picks up, arrows move, Back places, Back again finishes.
@@ -69,7 +69,7 @@ Build (JDK 17 + Android build-tools 34 + platform 34): `aapt2 link` the manifest
 
 ## Debloat
 
-`setup.sh` disables TCL extras (ACR/ttvs, logkit, browser, channel plus, messagebox, usercenter, etc.), Google feedback, play games, calendar sync, setup wizard (`setupwraith`) and the stock launcher (`launcherx`). It removes Play Movies, the ambient screensaver, Fox One, Twitch and Discovery+.
+`setup.sh` disables TCL extras (ACR/ttvs, logkit, browser, channel plus, messagebox, usercenter, etc.), Google feedback, play games, calendar sync, setup wizard (`setupwraith`) and the stock launcher (`launcherx`). It removes Play Movies, the ambient screensaver, Fox One and Twitch. (discovery+ is kept: it is on Home.)
 
 **Never disable** `com.google.android.apps.mediashell` (Cast), `com.google.android.gms`, `com.google.android.tv.remote.service` (phone remote) or `com.google.android.katniss` (voice).
 
