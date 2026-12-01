@@ -12,8 +12,8 @@ My personal setup on top of CleanYourTV. Everything needed to put the TV back th
 ## Restore on a new or reset TV
 
 1. On the TV: Settings > System > About > click "Android TV OS build" 7x, then Settings > System > Developer options > USB debugging ON.
-2. On the Mac: `./setup.sh <TV-IP>` (needs `gathin-usdate.apk` next to it) and accept the debugging popup on the TV.
-3. Push the winter theme (see below).
+2. On the Mac, in this `my-tv/` folder: `./setup.sh <TV-IP>` and accept the debugging popup on the TV. It installs the launcher, the winter theme and the Snowfall screensaver, debloats the TV, and reboots it.
+3. On the iPhone: Wi-Fi 6E Mode off for the home network (see Notes).
 4. Install the remaining apps and arrange the grid (below).
 
 ## Launcher (Gathin) customisations
