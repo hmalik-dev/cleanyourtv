@@ -49,7 +49,7 @@ adb install -r gathin-usdate.apk
 ```
 
 `gathin-key.jks` and its password are kept offline (Mac: `~/Library/Android/tv-setup/`, password in my password manager). If the key is ever lost, install with any key after an `adb uninstall com.gathin.tvhome`, then re-arrange the tiles once.
-- Remote helpers enabled: `InputKeyService` + `HomeKeyService` (Input and Home buttons).
+- Remote helpers enabled: `InputKeyService` + `HomeKeyService` (Input and Home buttons). `HomeKeyService` also does the Google TV Home redirect (see [Hey Google](#hey-google-keep-google-tv-home-on)).
 - Screensaver: **Snowfall** (below). Fallback: Gathin `ClockDream` over the winter wallpaper.
 - Animations at 0.5x (window / transition / animator).
 
@@ -72,7 +72,7 @@ Arrange: long-press OK on a tile > Move. OK picks up, arrows move, Back places, 
 
 A dark midnight-blue sky with sparse snowflakes, behind Home and behind the clock screensaver. It's a single still image, so it costs no CPU.
 
-- `config.json`: `wallpaper`, `wallpaper_true_color` (fine with 2.4 GB RAM), `clock_wallpaper`, `clock_wallpaper_dim: 30`
+- `config.json`: `wallpaper`, `wallpaper_true_color` (fine with 2.4 GB RAM), `clock_wallpaper`, `clock_wallpaper_dim: 30`, and `stock_home_redirect: com.google.android.apps.tv.launcherx` (keeps Hey Google working, see below)
 - `wallpaper.jpg`: 1920x1080, ~100 KB
 - `make_wallpaper.js`: regenerates it on any Mac with no installs: `osascript -l JavaScript make_wallpaper.js wallpaper.jpg`
 
@@ -97,17 +97,47 @@ Rebuild after editing the source: `zsh snowfall-screensaver/build.sh`. It downlo
 
 Tweaks live in `SnowView.java`: `DOTS` (flake count), `FRAME_MS` (33 = 30 fps), the colours in `onSizeChanged`, and the clock position in `updateClock`.
 
+## Hey Google: keep Google TV Home on
+
+**Why it broke:** the original setup disabled Google TV Home (`com.google.android.apps.tv.launcherx`) so Gathin could be Home. On Google TV the Assistant depends on that app: the Accounts & profiles page and the "Hey Google" switch inside it are drawn by it, and the Assistant asks it which profile/mode is active before listening. With it off, the profile page opens empty, the Google Assistant setting disappears and Hey Google stops answering. Nothing voice-related was disabled directly. (Same finding in the repo's `docs/TROUBLESHOOTING.md`, "Accounts & profiles is empty" and "not available in this profile yet", and `examples/tcl-g08-us-google-tv`.)
+
+**The setup now:** Google TV Home stays **enabled**. Android still treats it as Home, but the winter theme's `stock_home_redirect` makes Gathin's `HomeKeyService` send its home screen straight back to Gathin, so Home and power-on land on Gathin with my look. Google TV flashes for a moment at boot; that's normal.
+
+**Apply it to the TV as it is now** (no full re-setup; Mac on the same Wi-Fi, USB debugging on):
+
+```sh
+cd my-tv; ADB=~/Library/Android/platform-tools/adb; T=<TV-IP>:5555; G=com.gathin.tvhome
+$ADB connect $T
+# 1. push the winter theme (now with the redirect), same as setup.sh does
+$ADB -s $T push theme-winter/config.json /data/local/tmp/cyt-config.json
+$ADB -s $T push theme-winter/wallpaper.jpg /data/local/tmp/cyt-wallpaper.jpg
+$ADB -s $T shell "printf '%s' $(date +%s)winter > /data/local/tmp/cyt-rev; U=content://$G.theme; content write --uri \$U/config.json < /data/local/tmp/cyt-config.json; content write --uri \$U/wallpaper.jpg < /data/local/tmp/cyt-wallpaper.jpg; content write --uri \$U/theme_revision < /data/local/tmp/cyt-rev; rm -f /data/local/tmp/cyt-*"
+# 2. then switch Google TV Home and the Assistant on
+$ADB -s $T shell 'pm enable --user 0 com.google.android.apps.tv.launcherx; pm enable --user 0 com.google.android.katniss'
+$ADB -s $T shell settings get secure enabled_accessibility_services   # must list .HomeKeyService
+$ADB -s $T reboot
+```
+
+The order matters: push the theme (redirect) **before** enabling Google TV Home, or Google TV's look takes over until the redirect is there. If `HomeKeyService` isn't listed, re-run the two `settings put secure ...` accessibility lines from `setup.sh`.
+
+Then on the TV: Settings > Accounts & profiles > your profile > **Google Assistant** > **"Hey Google" on**. Check: Home button lands on Gathin, the mic answers, "Hey Google" answers, YouTube on the phone still lists Living Room TV.
+
+**Don't do it with the remote alone.** Enabling Google TV Home in Settings > Apps without the redirect in place makes Google TV's look take over (everything else stays). If that happens: Settings > Apps > See all apps > Show system apps > Google TV Home > Disable, then press Home (pick "Home" > Always if asked). That brings Gathin back, but loses Hey Google again until the steps above are done.
+
+**If the redirect ever doesn't work** on `gathin-usdate.apk` (it is Gathin 3.3, and I haven't confirmed that version reads `stock_home_redirect` from a theme): re-patch a current Gathin build with the US-date recipe above and reinstall with the same key; then push the theme again.
+
 ## Debloat
 
-`setup.sh` disables TCL extras (ACR/ttvs, logkit, browser, channel plus, messagebox, usercenter, etc.), Google feedback, play games, calendar sync, setup wizard (`setupwraith`) and the stock launcher (`launcherx`). It removes Play Movies, the ambient screensaver, Fox One and Twitch. (discovery+ is kept: it is on Home.)
+`setup.sh` disables TCL extras (ACR/ttvs, logkit, browser, channel plus, messagebox, usercenter, etc.), Google feedback, play games, calendar sync and the setup wizard (`setupwraith`). It no longer disables the stock launcher (`launcherx`): see [Hey Google](#hey-google-keep-google-tv-home-on). It removes Play Movies, the ambient screensaver, Fox One and Twitch. (discovery+ is kept: it is on Home.)
 
-**Never disable** `com.google.android.apps.mediashell` (Cast), `com.google.android.gms`, `com.google.android.tv.remote.service` (phone remote) or `com.google.android.katniss` (voice).
+**Never disable** `com.google.android.apps.mediashell` (Cast), `com.google.android.gms`, `com.google.android.tv.remote.service` (phone remote and the remote's mic), `com.google.android.katniss` (voice), `com.google.android.apps.tv.launcherx` (Google TV Home: Hey Google and profiles), and `com.google.android.speech.pumpkin` / `com.tcl.micmanager` if present (the hands-free listener and TCL's mic manager).
 
 ## Undo (back to stock Google TV)
 
 ```sh
 ADB=~/Library/Android/platform-tools/adb; T=<TV-IP>:5555
 $ADB connect $T
+# launcherx is already enabled with the current setup; enable it first anyway, ALWAYS before setupwraith
 $ADB -s $T shell 'pm enable --user 0 com.google.android.apps.tv.launcherx; pm enable --user 0 com.google.android.tungsten.setupwraith'
 $ADB -s $T shell 'cmd package set-home-activity --user 0 com.google.android.apps.tv.launcherx/.home.HomeActivity'
 ```
@@ -116,10 +146,13 @@ For Google's ambient screensaver again, reinstall it (`pm install-existing com.g
 
 Re-enable anything else from the Debloat list with `pm enable --user 0 <package>`, or use the repo's `tools/restore.sh`. Removed apps come back from the Play Store.
 
+To stop the redirect (Google TV's own home as Home), push the theme without `stock_home_redirect`, or `tools/theme.sh --reset`.
+
 Switch from Snowfall to Gathin's clock: `settings put secure screensaver_components com.gathin.tvhome/.ClockDream`. Remove the winter theme: `TV_HOST=<ip> tools/theme.sh --reset`.
 
 ## Notes / lessons
 
+- Hey Google and Accounts & profiles need Google TV Home (`launcherx`) enabled; keep it on and let the theme's redirect handle Home (see above).
 - After re-enabling Cast (`mediashell`), **reboot**. Starting it by hand leaves Cast half-running.
 - On this TV, Cast authenticates with its built-in MediaDRM credentials (`Cast.Auth.OK`) even with `setupwraith` disabled, so the wizard is *not* needed for Cast here. Don't re-enable it: with `launcherx` off it can grab Home.
 - `Unable to fetch config for app ID YouTube` in logcat refers to the old DIAL app name. Over Cast, YouTube (`233637DE`) and YouTube Music (`2DB7CC49`) report `APP_AVAILABLE`.

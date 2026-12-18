@@ -52,7 +52,7 @@ for k in window_animation_scale transition_animation_scale animator_duration_sca
 
 echo "== Debloat (disable) =="
 for p in android.autoinstalls.config.google.gtvpai com.android.tv.feedbackconsent \
-  com.google.android.apps.tv.launcherx com.google.android.feedback com.google.android.marvin.talkback \
+  com.google.android.feedback com.google.android.marvin.talkback \
   com.google.android.onetimeinitializer com.google.android.partnersetup com.google.android.play.games \
   com.google.android.syncadapters.calendar com.google.android.tungsten.setupwraith \
   com.tcl.browser com.tcl.channelplus com.tcl.esticker com.tcl.exhibit com.tcl.hearaid com.tcl.hotelmenu \
@@ -66,7 +66,11 @@ for p in com.google.android.apps.tv.dreamx com.google.android.videos com.fox.fox
   S pm uninstall --user 0 $p >/dev/null 2>&1 && echo "removed $p"
 done
 
-echo "== Keep Cast + phone remote working (never debloat these) =="
+echo "== Keep Cast, phone remote and Hey Google working (never debloat these) =="
+# launcherx (Google TV Home) stays ON: the Assistant, "Hey Google" and Accounts & profiles live in it.
+# The winter theme's stock_home_redirect + HomeKeyService send its home screen straight back to Gathin.
+S pm enable --user 0 com.google.android.apps.tv.launcherx >/dev/null
+S pm enable --user 0 com.google.android.katniss >/dev/null
 S pm enable --user 0 com.google.android.apps.mediashell
 S pm enable --user 0 com.google.android.gms >/dev/null
 S pm enable --user 0 com.google.android.tv.remote.service >/dev/null
@@ -87,8 +91,11 @@ DONE (TV is restarting). Remaining manual steps:
    Row 2: Prime Video       | Paramount+    | Apple TV    | NBA
    Row 3: Google Play Store | Settings
 
-3. iPhone (Verizon router): Settings > Wi-Fi > (i) on the home network > Wi-Fi 6E Mode OFF,
+3. Hey Google: Settings > Accounts & profiles > your profile > Google Assistant > "Hey Google" ON.
+   Home still lands on Gathin (Google TV flashes for a moment at boot; that's the redirect).
+
+4. iPhone (Verizon router): Settings > Wi-Fi > (i) on the home network > Wi-Fi 6E Mode OFF,
    or YouTube casting and the Google TV app's D-pad remote won't find the TV.
 
-4. Optional: turn USB debugging off again in Developer options.
+5. Optional: turn USB debugging off again in Developer options.
 EOF
