@@ -124,7 +124,13 @@ Then on the TV: Settings > Accounts & profiles > your profile > **Google Assista
 
 **Don't do it with the remote alone.** Enabling Google TV Home in Settings > Apps without the redirect in place makes Google TV's look take over (everything else stays). If that happens: Settings > Apps > See all apps > Show system apps > Google TV Home > Disable, then press Home (pick "Home" > Always if asked). That brings Gathin back, but loses Hey Google again until the steps above are done.
 
-**If the redirect ever doesn't work** on `gathin-usdate.apk` (it is Gathin 3.3, and I haven't confirmed that version reads `stock_home_redirect` from a theme): re-patch a current Gathin build with the US-date recipe above and reinstall with the same key; then push the theme again.
+**Possible side effects of Google TV Home being on** (seen on other sets in the repo, not yet on mine):
+
+- Netflix / YouTube / Prime buttons on the remote do nothing: `adb shell appops set com.google.android.apps.tv.launcherx SYSTEM_ALERT_WINDOW allow` (undo: `... default`). A TCL G08 US set didn't need it; a Philips did.
+- A chooser between "Home" and "Google TV Home" appears for an all-apps button: pick Home > Always once.
+- Snowfall stops being the screensaver: re-run the three Snowfall commands above.
+
+**If the redirect ever doesn't work** on `gathin-usdate.apk` (it is Gathin 3.3; its code does contain `stock_home_redirect`, but newer builds also fixed a case where Google TV re-opens its home over the redirect): re-patch a current Gathin build with the US-date recipe above and reinstall with the same key; then push the theme again.
 
 ## Debloat
 
