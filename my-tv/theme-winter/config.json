@@ -3,5 +3,6 @@
   "wallpaper_true_color": true,
   "clock_wallpaper": true,
   "clock_wallpaper_dim": 30,
-  "stock_home_redirect": "com.google.android.apps.tv.launcherx"
+  "stock_home_redirect": "com.google.android.apps.tv.launcherx",
+  "home_long_press_home": true
 }

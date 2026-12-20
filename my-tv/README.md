@@ -72,7 +72,7 @@ Arrange: long-press OK on a tile > Move. OK picks up, arrows move, Back places, 
 
 A dark midnight-blue sky with sparse snowflakes, behind Home and behind the clock screensaver. It's a single still image, so it costs no CPU.
 
-- `config.json`: `wallpaper`, `wallpaper_true_color` (fine with 2.4 GB RAM), `clock_wallpaper`, `clock_wallpaper_dim: 30`, and `stock_home_redirect: com.google.android.apps.tv.launcherx` (keeps Hey Google working, see below)
+- `config.json`: `wallpaper`, `wallpaper_true_color` (fine with 2.4 GB RAM), `clock_wallpaper`, `clock_wallpaper_dim: 30`, and `stock_home_redirect: com.google.android.apps.tv.launcherx` (keeps Hey Google working, see below), and `home_long_press_home: true` (the Home button opens Gathin directly, so Google TV never flickers on a Home press)
 - `wallpaper.jpg`: 1920x1080, ~100 KB
 - `make_wallpaper.js`: regenerates it on any Mac with no installs: `osascript -l JavaScript make_wallpaper.js wallpaper.jpg`
 
@@ -101,7 +101,7 @@ Tweaks live in `SnowView.java`: `DOTS` (flake count), `FRAME_MS` (33 = 30 fps), 
 
 **Why it broke:** the original setup disabled Google TV Home (`com.google.android.apps.tv.launcherx`) so Gathin could be Home. On Google TV the Assistant depends on that app: the Accounts & profiles page and the "Hey Google" switch inside it are drawn by it, and the Assistant asks it which profile/mode is active before listening. With it off, the profile page opens empty, the Google Assistant setting disappears and Hey Google stops answering. Nothing voice-related was disabled directly. (Same finding in the repo's `docs/TROUBLESHOOTING.md`, "Accounts & profiles is empty" and "not available in this profile yet", and `examples/tcl-g08-us-google-tv`.)
 
-**The setup now:** Google TV Home stays **enabled**. Android still treats it as Home, but the winter theme's `stock_home_redirect` makes Gathin's `HomeKeyService` send its home screen straight back to Gathin, so Home and power-on land on Gathin with my look. Google TV flashes for a moment at boot; that's normal.
+**The setup now:** Google TV Home stays **enabled**. Android still treats it as Home, but the winter theme's `stock_home_redirect` makes Gathin's `HomeKeyService` send its home screen straight back to Gathin, so Home and power-on land on Gathin with my look. Google TV flashes for a moment at boot; that's normal. The theme's `home_long_press_home` makes the Home helper catch the Home button itself and open Gathin directly, so a Home press never shows Google TV (without it, Android opens Google TV first and the redirect follows a split second later: the flicker). If the Home button ever does nothing, check `HomeKeyService` is still in `enabled_accessibility_services`.
 
 **Apply it to the TV as it is now** (no full re-setup; Mac on the same Wi-Fi, USB debugging on):
 
